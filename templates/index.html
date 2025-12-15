@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>File Uploader</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Upload File</h2>
+
+    <form id="uploadForm">
+      <input type="file" id="fileInput" />
+      <button type="submit">Upload</button>
+    </form>
+
+    <p id="message"></p>
+
+    <table id="metadataTable" style="display:none;">
+      <tr>
+        <th>Name</th>
+        <th>Size (KB)</th>
+        <th>Uploaded At</th>
+      </tr>
+      <tr>
+        <td id="name"></td>
+        <td id="size"></td>
+        <td id="time"></td>
+      </tr>
+    </table>
+  </div>
+
+<script>
+document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fileInput = document.getElementById("fileInput");
+
+  if (!fileInput.files.length) {
+    alert("Please select a file!");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+
+  const res = await fetch("/upload", {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await res.json();
+
+  if (data.error) {
+    alert(data.error);
+    return;
+  }
+
+  document.getElementById("message").innerText = "Upload successful!";
+  document.getElementById("metadataTable").style.display = "table";
+  document.getElementById("name").innerText = data.name;
+  document.getElementById("size").innerText = data.size;
+  document.getElementById("time").innerText = data.timestamp;
+});
+</script>
+</body>
+</html>
